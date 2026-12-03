@@ -1,0 +1,26 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -project ZakaOptimize.xcodeproj -target ZakaOptimize -configuration Release -sdk iphoneos SYMROOT=build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - run: mkdir -p Payload
+      - run: cp -R build/Release-iphoneos/ZakaOptimize.app Payload/
+      - run: zip -qry ZakaOptimize-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZakaOptimize-unsigned-ipa
+          path: ZakaOptimize-unsigned.ipa
